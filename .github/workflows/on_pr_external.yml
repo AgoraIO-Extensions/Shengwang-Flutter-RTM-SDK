@@ -1,0 +1,21 @@
+name: 'on: pr external'
+
+# A maintainer adds this label for each reviewed fork revision. New pushes do
+# not inherit approval: remove and re-add the label to test a newer revision.
+on:
+  pull_request:
+    types: [labeled]
+
+permissions:
+  contents: read
+
+jobs:
+  run_test:
+    name: Run approved fork tests
+    if: >-
+      github.event.pull_request.head.repo.full_name != github.repository &&
+      github.event.label.name == 'ci:schedule_run_ci' &&
+      !contains(github.event.pull_request.labels.*.name, 'ci:skip')
+    uses: ./.github/workflows/run_test.yml
+    # No repository/organization secrets are forwarded to fork code. The
+    # existing integration smoke test uses a public dummy App ID, not login.
